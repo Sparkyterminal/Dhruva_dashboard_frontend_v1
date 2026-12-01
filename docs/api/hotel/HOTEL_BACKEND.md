@@ -104,7 +104,7 @@ On edit, a member may add files but may remove only files they uploaded themselv
 |---|---|
 | `hotelId` | required |
 | `status` | required: `Inprogress`, `Confirmed`, `Cancelled` |
-| `assignedTo` | optional user id of a hotel member |
+| `assignedTo` | optional user id of a hotel member. **On edit, accept the lead's current assignee unchanged even if that person has since lost access**; reject only a *new* non-member |
 | `startDate`, `endDate` | optional `YYYY-MM-DD`; if both, `endDate >= startDate` |
 | `estimatedBudget` | required number ≥ 0 |
 | `converted` | boolean, default `false` |
@@ -175,6 +175,8 @@ When saving a record, every new `key` must start with the caller's own prefix `h
 Delete the S3 object when its record is deleted.
 **Bucket:** block all public access, default encryption, CORS allowing `PUT` and `GET` with `Content-Type` from the dashboard's origins.
 
+**Existing files on edit.** `PUT /hotel/meetings/:id` sends kept files with their `fileId` and new files without one. Keep the stored `uploadedBy` / `uploadedAt` for kept files.
+
 ## 6. Worked example (use as the acceptance test)
 
 Users: **Asha** (DEPARTMENT, `hotelAccess` true), **Ravi** (DEPARTMENT, true), **Owner** (OWNER), **Admin** (ADMIN), **Neha** (DEPARTMENT, false).
@@ -214,4 +216,15 @@ Users: **Asha** (DEPARTMENT, `hotelAccess` true), **Ravi** (DEPARTMENT, true), *
 - [ ] S3 bucket, presign, key and size checks, CORS
 - [ ] `hotel-leads` spreadsheet module, members only
 - [ ] Password-only `PATCH /user/:id` confirmed
+- [ ] `GET /department/all` returns every department with its `id` and `name` (the Admin Departments page now uses it)
 - [ ] The worked example passes
+
+## 8. If you built from an earlier copy, re-check these
+1. **Response shapes** (table in section 4): the exact wrapper keys, `_id` on every record, `hotel: { _id, name }` next to `hotelId`, and `createdBy` / `uploadedBy` as `{ userId, name }`. The app shows empty lists or hides buttons if these differ.
+2. `convertedAt` is set by the server; the app never sends it.
+3. There is no `GET /hotel/leads/:id` call; the list must carry every field of each lead.
+4. Lead `assignedTo` on edit (section 3.7).
+5. Existing files keep their `uploadedBy` on meeting edit (section 5).
+
+## 9. Optional: unused uploads
+If someone uploads a file and then cancels the form, the object stays in S3 with no record pointing at it. A scheduled job that deletes `hotels/` objects older than 24 hours and referenced by no record would clean these up. The app works without it.
