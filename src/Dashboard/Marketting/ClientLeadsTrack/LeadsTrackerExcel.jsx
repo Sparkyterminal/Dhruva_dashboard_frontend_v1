@@ -17,9 +17,7 @@ import {
   getWorkbookStats,
 } from "../../../Components/UniverSheets/workbookSnapshot";
 
-const TITLE = "Leads Tracker Excel";
-
-const LeadsTrackerExcel = () => {
+const LeadsTrackerExcel = ({ module = SPREADSHEET_MODULE_CLIENT_LEADS, title = "Leads Tracker Excel" }) => {
   const navigate = useNavigate();
   const user = useSelector((state) => state.user.value);
   const authHeaders = { headers: { Authorization: user?.access_token } };
@@ -46,7 +44,7 @@ const LeadsTrackerExcel = () => {
     setSheetReady(false);
     try {
       const doc = await fetchSpreadsheetWorkbook({
-        module: SPREADSHEET_MODULE_CLIENT_LEADS,
+        module,
         key: SPREADSHEET_KEY_DEFAULT,
         authHeaders,
       });
@@ -70,7 +68,7 @@ const LeadsTrackerExcel = () => {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- authHeaders from user token
-  }, [user?.access_token]);
+  }, [user?.access_token, module]);
 
   useEffect(() => {
     loadWorkbook();
@@ -101,9 +99,9 @@ const LeadsTrackerExcel = () => {
       }
 
       const saved = await saveSpreadsheetWorkbook({
-        module: SPREADSHEET_MODULE_CLIENT_LEADS,
+        module,
         key: SPREADSHEET_KEY_DEFAULT,
-        title: TITLE,
+        title,
         workbookData: snapshot,
         version,
         authHeaders,
@@ -145,7 +143,7 @@ const LeadsTrackerExcel = () => {
           <ArrowLeft size={18} aria-hidden="true" />
         </button>
         <div className="pk-ws-heading">
-          <h1>{TITLE}</h1>
+          <h1>{title}</h1>
           <p className="pk-ws-meta">
             {updatedAt
               ? `Last saved ${dayjs(updatedAt).format("DD MMM YYYY, hh:mm A")}`

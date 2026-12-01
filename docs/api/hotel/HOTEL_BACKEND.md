@@ -108,7 +108,7 @@ On edit, a member may add files but may remove only files they uploaded themselv
 | `startDate`, `endDate` | optional `YYYY-MM-DD`; if both, `endDate >= startDate` |
 | `estimatedBudget` | required number ≥ 0 |
 | `converted` | boolean, default `false` |
-| `convertedAt` | ISO or `null`; set when `converted` becomes true, cleared when false |
+| `convertedAt` | ISO or `null`; **set by the server** when `converted` becomes true, cleared when false (the app never sends it) |
 | `clientDetails`, `eventTypeDetails` | required text |
 | `notes` | optional text |
 
@@ -138,7 +138,7 @@ Conversion is independent of `status`. Date filters apply to `startDate`; a date
 | `GET /hotel/calendar` | `?from=&to=` (date-only, IST days, inclusive) and optional `hotelId` |
 | `POST /hotel/calendar` · `PUT` / `DELETE /hotel/calendar/:id` | |
 | `GET /hotel/leads` | `?status=&assignedTo=&hotelId=&month=YYYY-MM&startDate=&endDate=`; `{ data, summary }`. An explicit range wins over `month` |
-| `GET /hotel/leads/:id` · `POST /hotel/leads` · `PUT` / `DELETE /hotel/leads/:id` | |
+| `POST /hotel/leads` · `PUT` / `DELETE /hotel/leads/:id` | the app sends `assignedTo` as a user id or `null` |
 | `POST /hotel/uploads/presign` · `GET /hotel/uploads/url?key=` | section 5 |
 
 **Response shapes.** Every record has `_id`. Meetings, calendar entries and leads also carry `hotel: { "_id", "name" }`.
@@ -151,8 +151,7 @@ Conversion is independent of `status`. Date filters apply to `startDate`; a date
 | `GET /hotel/meetings` | `{ "items": [], "totalItems": 0 }` |
 | `GET /hotel/meetings/:id` | `{ "meeting": {} }` |
 | `GET /hotel/calendar` | `{ "entries": [] }` |
-| `GET /hotel/leads` | `{ "data": [], "summary": {} }` |
-| `GET /hotel/leads/:id` | `{ "data": {} }` — `assignedTo` as `{ "userId", "name" }` |
+| `GET /hotel/leads` | `{ "data": [], "summary": {} }` — every field of each lead, plus `hotelId`, `hotel` and `assignedTo` as `{ "userId", "name" }` |
 | create / update | `200` or `201` with the saved record |
 
 Errors: `400 { message }`, `401`, `403 { message }`, `404`, `409 { code, message }`. The app shows `message` to the user.

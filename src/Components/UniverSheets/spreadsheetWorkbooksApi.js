@@ -7,6 +7,7 @@ import {
 } from "./workbookSnapshot";
 
 export const SPREADSHEET_MODULE_CLIENT_LEADS = "client-leads";
+export const SPREADSHEET_MODULE_HOTEL_LEADS = "hotel-leads";
 export const SPREADSHEET_MODULE_BUDGET_REPORT = "budget-report";
 export const SPREADSHEET_MODULE_DAYBOOK_INFLOW = "daybook-inflow";
 export const SPREADSHEET_MODULE_DAYBOOK_OUTFLOW = "daybook-outflow";

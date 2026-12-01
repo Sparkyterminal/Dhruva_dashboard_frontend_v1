@@ -41,6 +41,5 @@ export const deleteCalendarEntry = (id, config) => remove(`hotel/calendar/${id}`
 
 export const fetchMembers = async (config) => (await get("hotel/members", config)).members || [];
 export const fetchHotelLeads = (params, config) => get("hotel/leads", config, params);
-export const fetchHotelLead = async (id, config) => (await get(`hotel/leads/${id}`, config)).data;
 export const saveHotelLead = (id, body, config) => save("hotel/leads", id, body, config);
 export const deleteHotelLead = (id, config) => remove(`hotel/leads/${id}`, config);

@@ -13,7 +13,7 @@ const STATUS_COLORS = {
   Inprogress: { bg: "#fef9c3", border: "#eab308", text: "#854d0e" },
 };
 
-const LeadsCalendar = ({ leads: leadsProp, loading: loadingProp } = {}) => {
+const LeadsCalendar = ({ leads: leadsProp, loading: loadingProp, title = "Client Leads Calendar" } = {}) => {
   const [leadsInternal, setLeadsInternal] = useState([]);
   const [loadingInternal, setLoadingInternal] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
@@ -216,7 +216,7 @@ const LeadsCalendar = ({ leads: leadsProp, loading: loadingProp } = {}) => {
               </div>
               <div>
                 <h1 className="text-3xl font-semibold text-gray-800">
-                  Client Leads Calendar
+                  {title}
                 </h1>
                 <p className="text-gray-600 mt-1">
                   Leads by event start & end date
