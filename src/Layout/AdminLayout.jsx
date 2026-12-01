@@ -5,6 +5,7 @@ import {
   Building2,
   ChevronDown,
   Eye,
+  Hotel,
   LogOut,
   Menu,
   Plus,
@@ -29,6 +30,7 @@ const NAV_SECTIONS = [
           { to: "/dashboard/adduser", label: "Add user", icon: Plus },
         ],
       },
+      { key: "hotelaccess", label: "Hotel access", icon: Hotel, to: "/dashboard/hotelaccess" },
       { key: "pc", label: "Project coordinators", icon: UserRound, to: "/dashboard/viewprojectcoordinator" },
     ],
   },
@@ -50,6 +52,7 @@ const NAV_SECTIONS = [
 
 const TITLES = [
   ["/dashboard/viewuser", "Users"],
+  ["/dashboard/hotelaccess", "Hotel access"],
   ["/dashboard/adduser", "Add user"],
   ["/dashboard/edituser", "Edit user"],
   ["/dashboard/viewdepartment", "Departments"],

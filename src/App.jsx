@@ -16,6 +16,7 @@ import AdminLayout from "./Layout/AdminLayout";
 // Admin
 import ViewUsers from "./Dashboard/Admin/Users/ViewUsers";
 import ViewDepartment from "./Dashboard/Admin/Departments/ViewDepartment";
+import HotelAccessPage from "./Dashboard/Admin/HotelAccess/HotelAccessPage";
 
 // User / Department
 import AppMenu from "./Components/AppMenu";
@@ -184,6 +185,7 @@ const App = () => {
                 <Route path="adduser" element={<ViewUsers />} />
                 <Route path="edituser/:id" element={<ViewUsers />} />
                 <Route path="viewuser" element={<ViewUsers />} />
+                <Route path="hotelaccess" element={<HotelAccessPage />} />
                 <Route path="adddepartment" element={<ViewDepartment />} />
                 <Route path="editdepartment/:id" element={<ViewDepartment />} />
                 <Route path="viewdepartment" element={<ViewDepartment />} />

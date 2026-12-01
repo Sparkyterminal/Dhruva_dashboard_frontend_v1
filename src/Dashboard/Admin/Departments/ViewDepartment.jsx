@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useMatch, useNavigate } from "react-router-dom";
-import { Building2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Building2, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import axiosClient from "@/api/axiosClient";
 import { ConfirmDialog, DataTable, PersonCell } from "@/Components/AdminKit";
 import { toast } from "@/Components/AdminKit/toast";
-import { EmptyState, PageHero, StatCard, StatRow } from "@/Components/PageKit";
+import { EmptyState, PageHero, SearchBox, StatCard, StatRow } from "@/Components/PageKit";
+import { compareText } from "../Users/userListUtils";
 import DepartmentDrawer from "./DepartmentDrawer";
 
 const ViewDepartment = () => {
@@ -19,17 +20,18 @@ const ViewDepartment = () => {
   const config = { headers: { Authorization: user?.access_token } };
 
   const [departments, setDepartments] = useState([]);
-  const [pagination, setPagination] = useState({ page: 1, pageSize: 10, total: 0 });
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(false);
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchDepartmentData = async (page = 1, pageSize = 10) => {
+  const loadDepartments = async () => {
     setLoading(true);
     try {
-      const res = await axiosClient.get(`department?page=${page}&limit=${pageSize}`, config);
-      setDepartments(res.data.items || []);
-      setPagination({ page, pageSize, total: res.data.totalItems || 0 });
+      const res = await axiosClient.get(`department/all`, config);
+      setDepartments(res.data.departments || []);
     } catch {
       toast.error("Failed to fetch departments");
     } finally {
@@ -38,9 +40,16 @@ const ViewDepartment = () => {
   };
 
   useEffect(() => {
-    fetchDepartmentData();
+    loadDepartments();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const query = search.trim().toLowerCase();
+  const visible = departments
+    .filter((d) => !query || String(d.name || "").toLowerCase().includes(query))
+    .sort((a, b) => compareText(a.name, b.name));
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(visible.length / pageSize)));
+  const rows = visible.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const handleDelete = async () => {
     if (!toDelete) return;
@@ -49,7 +58,7 @@ const ViewDepartment = () => {
       await axiosClient.delete(`department/${toDelete.id}`, config);
       toast.success("Department deleted successfully");
       setToDelete(null);
-      fetchDepartmentData(pagination.page, pagination.pageSize);
+      loadDepartments();
     } catch {
       toast.error("Failed to delete department");
     } finally {
@@ -92,19 +101,42 @@ const ViewDepartment = () => {
       </PageHero>
 
       <StatRow>
-        <StatCard icon={<Building2 size={21} aria-hidden="true" />} label="Total departments" value={pagination.total} />
+        <StatCard icon={<Building2 size={21} aria-hidden="true" />} label="Total departments" value={departments.length} />
       </StatRow>
 
       <section className="pk-panel">
+        <div className="pk-toolbar">
+          <div className="pk-toolbar-left">
+            <SearchBox
+              icon={<Search size={16} aria-hidden="true" />}
+              value={search}
+              onChange={(v) => {
+                setSearch(v);
+                setPage(1);
+              }}
+              placeholder="Search departments"
+              label="Search departments"
+            />
+          </div>
+        </div>
         <DataTable
           columns={columns}
-          rows={departments}
+          rows={rows}
           rowKey="id"
           loading={loading}
-          pagination={pagination}
-          onPageChange={(p) => fetchDepartmentData(p, pagination.pageSize)}
-          onPageSizeChange={(n) => fetchDepartmentData(1, n)}
-          empty={<EmptyState icon={<Building2 size={26} aria-hidden="true" />} title="No departments yet" hint="Use “Add department” to create the first one." />}
+          pagination={{ page: currentPage, pageSize, total: visible.length }}
+          onPageChange={setPage}
+          onPageSizeChange={(n) => {
+            setPageSize(n);
+            setPage(1);
+          }}
+          empty={
+            <EmptyState
+              icon={<Building2 size={26} aria-hidden="true" />}
+              title={search ? "No departments match your search" : "No departments yet"}
+              hint={search ? undefined : "Use “Add department” to create the first one."}
+            />
+          }
         />
       </section>
 
@@ -112,7 +144,7 @@ const ViewDepartment = () => {
         open={drawerOpen}
         departmentId={editId}
         onClose={() => navigate("/dashboard/viewdepartment")}
-        onSaved={() => fetchDepartmentData(pagination.page, pagination.pageSize)}
+        onSaved={loadDepartments}
       />
 
       <ConfirmDialog

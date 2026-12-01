@@ -7,6 +7,7 @@ import { toast } from "@/Components/AdminKit/toast";
 import { Dialog, FormActions, TextField } from "@/Components/FormKit";
 import { EmptyState, PageHero, SearchBox, StatCard, StatRow } from "@/Components/PageKit";
 import AddPC from "./AddPC";
+import { compareText } from "../Users/userListUtils";
 
 const ViewPC = () => {
   const user = useSelector((state) => state.user.value);
@@ -101,7 +102,9 @@ const ViewPC = () => {
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return q ? data.filter((c) => String(c.name || "").toLowerCase().includes(q)) : data;
+    return data
+      .filter((c) => !q || String(c.name || "").toLowerCase().includes(q))
+      .sort((a, b) => compareText(a.name, b.name));
   }, [data, search]);
 
   const pageRows = visible.slice((page - 1) * pageSize, page * pageSize);

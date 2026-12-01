@@ -16,6 +16,7 @@ import {
   groupByDepartment,
   userName,
 } from "./userListUtils";
+import { fetchHotelAccess } from "../HotelAccess/hotelAccessApi";
 import "../adminLists.css";
 
 const ROLE_TONE = { OWNER: "is-gold", APPROVER: "is-blue", CA: "is-blue", ADMIN: "is-red", DEPARTMENT: "" };
@@ -39,6 +40,7 @@ const ViewUsers = () => {
   const [toDelete, setToDelete] = useState(null);
   const [toReset, setToReset] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [hotelUserIds, setHotelUserIds] = useState([]);
 
   const loadUsers = async () => {
     setLoading(true);
@@ -53,6 +55,10 @@ const ViewUsers = () => {
 
   useEffect(() => {
     loadUsers();
+    // Only adds the “Hotels” tag, so the list still works if this call fails.
+    fetchHotelAccess(config)
+      .then((list) => setHotelUserIds(list.filter((u) => u.hotelAccess).map((u) => String(u.userId))))
+      .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -86,7 +92,12 @@ const ViewUsers = () => {
     {
       key: "name",
       title: "User",
-      render: (r) => <PersonCell name={userName(r)} sub={r.email_data?.email_id} />,
+      render: (r) => (
+        <div className="adm-user-cell">
+          <PersonCell name={userName(r)} sub={r.email_data?.email_id} />
+          {hotelUserIds.includes(String(r._id)) ? <span className="pk-pill is-gold">Hotels</span> : null}
+        </div>
+      ),
     },
     { key: "phone", title: "Mobile", render: (r) => r.phone_data?.phone_number || "-" },
     {
