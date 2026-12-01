@@ -16,3 +16,6 @@ export const isCreator = (record, user) => {
   const creator = record?.createdBy?.userId;
   return Boolean(creator) && String(creator) === String(user?.id);
 };
+
+/** A file not yet saved can be dropped; a saved one only by the person who uploaded it. */
+export const canRemoveFile = (file, user) => !file?.fileId || isCreator({ createdBy: file.uploadedBy }, user);

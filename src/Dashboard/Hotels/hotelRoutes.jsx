@@ -3,6 +3,7 @@ import { Route } from "react-router-dom";
 import HotelAccessGate from "./HotelAccessGate";
 import HotelDetailPage from "./detail/HotelDetailPage";
 import HotelListPage from "./list/HotelListPage";
+import MeetingsPage from "./meetings/MeetingsPage";
 
 const gated = (page, need) => <HotelAccessGate need={need}>{page}</HotelAccessGate>;
 
@@ -11,6 +12,7 @@ const hotelRoutes = (
   <>
     <Route path="/user/hotels" element={gated(<HotelListPage />)} />
     <Route path="/user/hotels/:id" element={gated(<HotelDetailPage />)} />
+    <Route path="/user/hotel-meetings" element={gated(<MeetingsPage />)} />
   </>
 );
 
