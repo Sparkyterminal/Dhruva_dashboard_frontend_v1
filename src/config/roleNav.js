@@ -9,6 +9,8 @@ import {
   ChartNoAxesCombined,
   ClipboardList,
   FilePlus2,
+  Handshake,
+  Hotel,
   Hourglass,
   Layers,
   ListChecks,
@@ -21,6 +23,7 @@ import {
 } from "lucide-react";
 import { ROLES } from "./config";
 import { canViewEmployeeStats } from "@/utils/employeeStatsAccess";
+import { getHotelAccess } from "@/utils/hotelAccess";
 
 const ACCOUNTS_NAV = [
   { label: "Everyday Expenses", route: "/user/everyday-expenses", icon: Wallet, section: "Accounts & Finance" },
@@ -102,6 +105,7 @@ export const NAV_SECTIONS = [
   "Employee activities",
   "Bookings & Events",
   "Leads",
+  "Hotels",
   "Master Data",
 ];
 
@@ -119,12 +123,26 @@ const EMPLOYEE_STATS_ITEM = {
   section: "Employee activities",
 };
 
+/** Shown to whoever Admin switched on, plus the Owner (view only, so no Hotel Leads). */
+const HOTEL_ITEMS = [
+  { label: "Hotel List", route: "/user/hotels", icon: Hotel, section: "Hotels" },
+  { label: "Meetings", route: "/user/hotel-meetings", icon: Handshake, section: "Hotels" },
+  { label: "Shared Calendar", route: "/user/hotel-calendar", icon: CalendarDays, section: "Hotels" },
+];
+const HOTEL_LEADS_ITEM = { label: "Hotel Leads", route: "/user/hotel-leads", icon: Target, section: "Hotels" };
+
+const hotelNavItems = (user) => {
+  const access = getHotelAccess(user);
+  if (access === "NONE") return [];
+  return access === "MEMBER" ? [...HOTEL_ITEMS, HOTEL_LEADS_ITEM] : HOTEL_ITEMS;
+};
+
 /**
  * Menu links for the signed-in user. Mirrors the role precedence in App.jsx so the
  * site-wide menu always lists the same links as that role's home screen.
  */
 export const getNavItems = (user) => {
-  const items = baseNavItems(user);
+  const items = [...baseNavItems(user), ...hotelNavItems(user)];
   return canViewEmployeeStats(user) ? [...items, EMPLOYEE_STATS_ITEM] : items;
 };
 

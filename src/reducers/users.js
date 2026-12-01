@@ -11,6 +11,7 @@ const initialValue = {
   is_logged_in: false,
   departments: [],
   dataCutoffDate: null,
+  hotelAccess: "NONE",
 };
 
 export const userSlice = createSlice({
@@ -25,12 +26,15 @@ export const userSlice = createSlice({
     logout: (state) => {
       state.value = initialValue;
     },
+    setHotelAccess: (state, action) => {
+      state.value.hotelAccess = action.payload;
+    },
     passwordChanged: (state) => {
       state.value.is_change_password = false;
     },
   },
 });
 
-export const { login, logout, passwordChanged } = userSlice.actions;
+export const { login, logout, passwordChanged, setHotelAccess } = userSlice.actions;
 
 export default userSlice.reducer;

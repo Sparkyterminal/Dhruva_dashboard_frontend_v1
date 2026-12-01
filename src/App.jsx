@@ -82,6 +82,8 @@ import BudgetReportExcelView from "./Dashboard/Accounts/budgetreport/excel/Budge
 import Daybookhome from "./Dashboard/Accounts/DayBook/Daybookhome";
 import EverydayExpensesPage from "./Dashboard/EverydayExpenses/EverydayExpensesPage";
 import EmployeeStatsPage from "./Dashboard/EmployeeStats/EmployeeStatsPage";
+import hotelRoutes from "./Dashboard/Hotels/hotelRoutes";
+import { useHotelAccessSync } from "./Dashboard/Hotels/useHotelAccess";
 
 const App = () => {
   const [auth, setAuth] = useState(null);
@@ -90,6 +92,7 @@ const App = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const logoutTimerRef = useRef(null);
+  useHotelAccessSync();
 
   // Role Checks
   const isAdmin = ROLES.ADMIN === user?.role;
@@ -255,6 +258,7 @@ const App = () => {
               />
               <Route path="/user" element={<Navigate to="/user" replace />} />
               <Route path="/user/everyday-expenses" element={<EverydayExpensesPage />} />
+              {hotelRoutes}
               <Route path="*" element={<Navigate to="/user" replace />} />
             </>
           ) : isMarketing ? (
@@ -318,6 +322,7 @@ const App = () => {
               />
               <Route path="/" element={<Navigate to="/user" replace />} />
               <Route path="/user/everyday-expenses" element={<EverydayExpensesPage />} />
+              {hotelRoutes}
               <Route path="*" element={<Navigate to="/user" replace />} />
             </>
           ) : isDepartment ? (
@@ -371,6 +376,7 @@ const App = () => {
               />
               <Route path="/" element={<Navigate to="/user" replace />} />
               <Route path="/user/everyday-expenses" element={<EverydayExpensesPage />} />
+              {hotelRoutes}
               <Route path="/user/employee-stats" element={<EmployeeStatsPage />} />
               <Route path="*" element={<Navigate to="/user" replace />} />
             </>
@@ -429,6 +435,7 @@ const App = () => {
               />
 
               <Route path="/user/everyday-expenses" element={<EverydayExpensesPage />} />
+              {hotelRoutes}
               <Route path="/user/employee-stats" element={<EmployeeStatsPage />} />
               <Route path="*" element={<Navigate to="/user" replace />} />
             </>
@@ -487,6 +494,7 @@ const App = () => {
               />
 
               <Route path="/user/everyday-expenses" element={<EverydayExpensesPage />} />
+              {hotelRoutes}
               <Route path="/user/employee-stats" element={<EmployeeStatsPage />} />
               <Route path="*" element={<Navigate to="/user" replace />} />
             </>
@@ -535,6 +543,7 @@ const App = () => {
               />
 
               <Route path="/user/everyday-expenses" element={<EverydayExpensesPage />} />
+              {hotelRoutes}
               <Route path="/user/employee-stats" element={<EmployeeStatsPage />} />
               <Route path="*" element={<Navigate to="/user" replace />} />
             </>

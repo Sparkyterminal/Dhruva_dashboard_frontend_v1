@@ -36,6 +36,7 @@ export default function Login() {
             is_logged_in: true,
             departments: response.data.data.departments || [],
             dataCutoffDate: response.data.data.dataCutoffDate ?? null,
+            hotelAccess: response.data.data.hotelAccess ?? "NONE",
           })
         );
         if (role === ROLES.ADMIN) {
