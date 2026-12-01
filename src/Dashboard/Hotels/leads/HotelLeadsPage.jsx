@@ -12,7 +12,7 @@ import { formatDay } from "../calendar/calendarDates";
 import { deleteHotelLead, fetchHotelLeads, fetchHotels, fetchMembers } from "../hotelApi";
 import { errorMessage } from "../hotelRules";
 import { useAuthConfig } from "../useAuthConfig";
-import { useLoad } from "../useLoad";
+import { useLoad, useOptions } from "../useLoad";
 import HotelLeadDrawer from "./HotelLeadDrawer";
 import HotelLeadView from "./HotelLeadView";
 import { downloadHotelLeadsExcel } from "./hotelLeadsExcel";
@@ -35,9 +35,9 @@ const HotelLeadsPage = () => {
   const [deleting, setDeleting] = useState(false);
 
   const hotelLoader = useCallback(() => fetchHotels(config), [config]);
-  const { data: hotels } = useLoad(hotelLoader, "Failed to load hotels.", NONE);
+  const hotels = useOptions(hotelLoader, "Failed to load hotels.");
   const memberLoader = useCallback(() => fetchMembers(config), [config]);
-  const { data: members } = useLoad(memberLoader, "Failed to load members.", NONE);
+  const members = useOptions(memberLoader, "Failed to load members.");
   const loader = useCallback(() => fetchHotelLeads(filters, config), [filters, config]);
   const { data, loading, error, reload } = useLoad(loader, "Failed to load leads.", NO_LEADS);
 
@@ -162,7 +162,7 @@ const HotelLeadsPage = () => {
         <StatCard icon={<Percent size={21} aria-hidden="true" />} label="Conversion rate" value={`${conversion}%`} />
       </StatRow>
 
-      <section className="pk-panel">
+      <section className="pk-panel has-menus">
         <div className="pk-toolbar">
           <div className="pk-toolbar-left">
             <Segmented label="Status" options={[{ value: "", label: "All" }, ...STATUS_OPTIONS]} value={filters.status} onChange={setFilter("status")} />

@@ -14,7 +14,7 @@ import { deleteCalendarEntry, fetchCalendar, fetchHotels } from "../hotelApi";
 import { errorMessage } from "../hotelRules";
 import { useAuthConfig } from "../useAuthConfig";
 import { useHotelAccess } from "../useHotelAccess";
-import { useLoad } from "../useLoad";
+import { useLoad, useOptions } from "../useLoad";
 import CalendarEntryDialog from "./CalendarEntryDialog";
 import { dayKeyIST, formatDay, formatTime } from "./calendarDates";
 
@@ -38,7 +38,7 @@ const HotelCalendarPage = () => {
   const [deleting, setDeleting] = useState(false);
 
   const hotelLoader = useCallback(() => fetchHotels(config), [config]);
-  const { data: hotels } = useLoad(hotelLoader, "Failed to load hotels.", NONE);
+  const hotels = useOptions(hotelLoader, "Failed to load hotels.");
   const loader = useCallback(() => fetchCalendar({ ...range, hotelId }, config), [range, hotelId, config]);
   const { data: entries, loading, error, reload } = useLoad(loader, "Failed to load the calendar.", NONE);
 
@@ -82,7 +82,7 @@ const HotelCalendarPage = () => {
         ) : null
       }
     >
-      <section className="pk-panel">
+      <section className="pk-panel has-menus">
         <div className="ht-calendar">
           <div className="ht-filters" style={{ padding: "0 0 8px" }}>
             <SelectField

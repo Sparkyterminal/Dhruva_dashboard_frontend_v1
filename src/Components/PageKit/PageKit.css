@@ -723,3 +723,8 @@
 .pk-tabs-pane[hidden] {
   display: none;
 }
+
+/* For panels that hold dropdowns: let their menus extend past the panel. */
+.pk-panel.has-menus {
+  overflow: visible;
+}

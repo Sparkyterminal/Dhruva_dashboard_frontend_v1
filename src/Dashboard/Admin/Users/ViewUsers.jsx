@@ -157,7 +157,7 @@ const ViewUsers = () => {
         <StatCard icon={<Users size={21} aria-hidden="true" />} label="Total users" value={users.length} />
       </StatRow>
 
-      <section className="pk-panel">
+      <section className="pk-panel has-menus">
         <UsersToolbar
           filters={filters}
           onChange={changeFilters}

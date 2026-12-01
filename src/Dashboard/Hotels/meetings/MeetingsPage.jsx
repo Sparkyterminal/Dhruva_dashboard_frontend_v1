@@ -11,11 +11,10 @@ import { deleteMeeting, fetchHotels, fetchMeeting, fetchMeetings } from "../hote
 import { errorMessage } from "../hotelRules";
 import { useAuthConfig } from "../useAuthConfig";
 import { useHotelAccess } from "../useHotelAccess";
-import { useLoad } from "../useLoad";
+import { useLoad, useOptions } from "../useLoad";
 import MeetingDialog from "./MeetingDialog";
 import MeetingDrawer from "./MeetingDrawer";
 
-const NO_HOTELS = [];
 const EMPTY_PAGE = { items: [], totalItems: 0 };
 
 const MeetingsPage = () => {
@@ -37,7 +36,7 @@ const MeetingsPage = () => {
   }, [search]);
 
   const hotelLoader = useCallback(() => fetchHotels(config), [config]);
-  const { data: hotels } = useLoad(hotelLoader, "Failed to load hotels.", NO_HOTELS);
+  const hotels = useOptions(hotelLoader, "Failed to load hotels.");
   const loader = useCallback(
     () => fetchMeetings({ ...filters, page, limit: pageSize }, config),
     [filters, page, pageSize, config],
@@ -134,7 +133,7 @@ const MeetingsPage = () => {
         ) : null
       }
     >
-      <section className="pk-panel">
+      <section className="pk-panel has-menus">
         <div className="pk-toolbar">
           <div className="pk-toolbar-left">
             <SearchBox

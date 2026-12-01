@@ -137,7 +137,7 @@ const HotelAccessPage = () => {
         <StatCard icon={<Users size={21} aria-hidden="true" />} label="Staff" value={staff.length} />
       </StatRow>
 
-      <section className="pk-panel">
+      <section className="pk-panel has-menus">
         <div className="pk-toolbar">
           <div className="pk-toolbar-left">
             <SearchBox

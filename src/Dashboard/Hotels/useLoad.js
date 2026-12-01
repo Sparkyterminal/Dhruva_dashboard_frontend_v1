@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "@/Components/AdminKit/toast";
 import { errorMessage } from "./hotelRules";
 
 /**
@@ -30,4 +31,15 @@ export const useLoad = (loader, fallback, initial) => {
   }, [reload]);
 
   return { data, loading, error, reload };
+};
+
+const NONE = [];
+
+/** A list for a dropdown: the page still works if it fails, and the user is told. */
+export const useOptions = (loader, fallback) => {
+  const { data, error } = useLoad(loader, fallback, NONE);
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
+  return data;
 };
