@@ -9,6 +9,7 @@ import { HotelShell, LoadError } from "../HotelShell";
 import { formatDateTime } from "../calendar/calendarDates";
 import { deleteMeeting, fetchHotels, fetchMeeting, fetchMeetings } from "../hotelApi";
 import { errorMessage } from "../hotelRules";
+import { TYPE_FILTER_OPTIONS, meetingTypeLabel, meetingTypeTone } from "../meetingTypes";
 import { useAuthConfig } from "../useAuthConfig";
 import { useHotelAccess } from "../useHotelAccess";
 import { useLoad, useOptions } from "../useLoad";
@@ -21,7 +22,7 @@ const MeetingsPage = () => {
   const { user, config } = useAuthConfig();
   const canEdit = useHotelAccess() === "MEMBER";
 
-  const [filters, setFilters] = useState({ hotelId: "", from: "", to: "", search: "" });
+  const [filters, setFilters] = useState({ meetingType: "", hotelId: "", from: "", to: "", search: "" });
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -92,6 +93,11 @@ const MeetingsPage = () => {
         </div>
       ),
     },
+    {
+      key: "meetingType",
+      title: "Type",
+      render: (m) => <span className={`pk-pill ${meetingTypeTone(m.meetingType)}`}>{meetingTypeLabel(m.meetingType)}</span>,
+    },
     { key: "meetingAt", title: "Date and time", render: (m) => formatDateTime(m.meetingAt) },
     { key: "createdBy", title: "Added by", render: (m) => m.createdBy?.name || "—" },
     {
@@ -151,6 +157,12 @@ const MeetingsPage = () => {
           </div>
         </div>
         <div className="ht-filters">
+          <SelectField
+            label="Meeting type"
+            value={filters.meetingType}
+            onChange={setFilter("meetingType")}
+            options={TYPE_FILTER_OPTIONS}
+          />
           <SelectField
             label="Hotel"
             value={filters.hotelId}

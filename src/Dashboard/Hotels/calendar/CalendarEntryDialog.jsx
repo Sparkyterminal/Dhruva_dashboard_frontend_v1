@@ -1,13 +1,23 @@
 import React, { useState } from "react";
-import { DateField, Dialog, FormActions, SelectField, TextAreaField, TextField } from "@/Components/FormKit";
+import {
+  ChoiceField,
+  DateField,
+  Dialog,
+  FormActions,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "@/Components/FormKit";
 import { toast } from "@/Components/AdminKit/toast";
 import { saveCalendarEntry } from "../hotelApi";
 import { errorMessage } from "../hotelRules";
+import { MEETING_TYPES, isMeetingType } from "../meetingTypes";
 import { dayKeyIST, timeKeyIST, toStartAt } from "./calendarDates";
 
 /** Add or edit a calendar entry. Mounted only while open. `day` pre-fills the date of a new one. */
 const CalendarEntryDialog = ({ entry, day, hotels, config, onClose, onSaved }) => {
   const [hotelId, setHotelId] = useState(entry?.hotelId || "");
+  const [meetingType, setMeetingType] = useState(entry?.meetingType || "");
   const [title, setTitle] = useState(entry?.title || "");
   const [description, setDescription] = useState(entry?.description || "");
   const [date, setDate] = useState(entry ? dayKeyIST(entry.startAt) : day);
@@ -18,6 +28,7 @@ const CalendarEntryDialog = ({ entry, day, hotels, config, onClose, onSaved }) =
   const onSubmit = async (e) => {
     e.preventDefault();
     const next = {};
+    if (!isMeetingType(meetingType)) next.meetingType = "Choose client meeting or hotel meeting";
     if (!hotelId) next.hotelId = "Choose the hotel";
     if (!title.trim()) next.title = "Say what meeting this is";
     if (!date) next.date = "Choose the date";
@@ -29,7 +40,7 @@ const CalendarEntryDialog = ({ entry, day, hotels, config, onClose, onSaved }) =
     try {
       await saveCalendarEntry(
         entry?._id,
-        { hotelId, title: title.trim(), description: description.trim(), startAt: toStartAt(date, time) },
+        { meetingType, hotelId, title: title.trim(), description: description.trim(), startAt: toStartAt(date, time) },
         config,
       );
       toast.success(entry ? "Entry updated" : "Added to the calendar");
@@ -45,6 +56,7 @@ const CalendarEntryDialog = ({ entry, day, hotels, config, onClose, onSaved }) =
   return (
     <Dialog open dismissable={false} onClose={onClose} title={entry ? "Edit entry" : "Add to calendar"} width={500}>
       <form onSubmit={onSubmit} noValidate>
+        <ChoiceField label="Meeting type" required options={MEETING_TYPES} value={meetingType} onChange={setMeetingType} error={errors.meetingType} />
         <SelectField
           label="Hotel"
           required

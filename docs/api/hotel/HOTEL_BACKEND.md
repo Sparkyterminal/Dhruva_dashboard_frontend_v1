@@ -83,6 +83,8 @@ Edit: any MEMBER. Delete: creator only, **and** only when no meeting, calendar e
 Delete: only the user who uploaded the file. A meeting file is removed through the meeting.
 
 ### 3.5 `hotelmeetings`
+Meetings and calendar entries also have `meetingType` (`CLIENT` / `HOTEL`): see `MEETING_TYPE_BACKEND.md`.
+
 | Field | Rules |
 |---|---|
 | `hotelId` | required |

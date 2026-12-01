@@ -1,5 +1,13 @@
 import React, { useState } from "react";
-import { DateField, Drawer, FormActions, SelectField, TextAreaField, TextField } from "@/Components/FormKit";
+import {
+  ChoiceField,
+  DateField,
+  Drawer,
+  FormActions,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "@/Components/FormKit";
 import { toast } from "@/Components/AdminKit/toast";
 import { canRemoveFile } from "@/utils/hotelAccess";
 import { dayKeyIST, timeKeyIST, toStartAt } from "../calendar/calendarDates";
@@ -7,6 +15,7 @@ import FileList from "../files/FileList";
 import FileUploader from "../files/FileUploader";
 import { saveMeeting } from "../hotelApi";
 import { errorMessage } from "../hotelRules";
+import { MEETING_TYPES, isMeetingType } from "../meetingTypes";
 
 const MAX_FILES = 10;
 
@@ -29,6 +38,7 @@ const filePayload = ({ fileId, key, name, size, contentType, kind }) => ({
 /** Add or edit a meeting. Mounted only while open. */
 const MeetingDialog = ({ meeting, hotels, user, config, onClose, onSaved }) => {
   const [hotelId, setHotelId] = useState(meeting?.hotelId || "");
+  const [meetingType, setMeetingType] = useState(meeting?.meetingType || "");
   const [title, setTitle] = useState(meeting?.title || "");
   const [date, setDate] = useState(dayKeyIST(meeting?.meetingAt));
   const [time, setTime] = useState(timeKeyIST(meeting?.meetingAt));
@@ -45,6 +55,7 @@ const MeetingDialog = ({ meeting, hotels, user, config, onClose, onSaved }) => {
   const onSubmit = async (e) => {
     e.preventDefault();
     const next = {};
+    if (!isMeetingType(meetingType)) next.meetingType = "Choose client meeting or hotel meeting";
     if (!hotelId) next.hotelId = "Choose the hotel";
     if (!title.trim()) next.title = "Say which meeting this was";
     if (!date) next.date = "Choose the date";
@@ -58,6 +69,7 @@ const MeetingDialog = ({ meeting, hotels, user, config, onClose, onSaved }) => {
       await saveMeeting(
         meeting?._id,
         {
+          meetingType,
           hotelId,
           title: title.trim(),
           meetingAt: toStartAt(date, time),
@@ -80,6 +92,7 @@ const MeetingDialog = ({ meeting, hotels, user, config, onClose, onSaved }) => {
   return (
     <Drawer open dismissable={false} onClose={onClose} title={meeting ? "Edit meeting" : "Add meeting"} width={560}>
       <form onSubmit={onSubmit} noValidate>
+        <ChoiceField label="Meeting type" required options={MEETING_TYPES} value={meetingType} onChange={setMeetingType} error={errors.meetingType} />
         <SelectField
           label="Hotel"
           required

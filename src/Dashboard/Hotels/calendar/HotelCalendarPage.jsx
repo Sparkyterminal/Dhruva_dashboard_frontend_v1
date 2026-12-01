@@ -12,6 +12,7 @@ import { isCreator } from "@/utils/hotelAccess";
 import { HotelShell, LoadError, Loading } from "../HotelShell";
 import { deleteCalendarEntry, fetchCalendar, fetchHotels } from "../hotelApi";
 import { errorMessage } from "../hotelRules";
+import { TYPE_FILTER_OPTIONS, filterByMeetingType, meetingTypeLabel, meetingTypeTone } from "../meetingTypes";
 import { useAuthConfig } from "../useAuthConfig";
 import { useHotelAccess } from "../useHotelAccess";
 import { useLoad, useOptions } from "../useLoad";
@@ -33,6 +34,7 @@ const HotelCalendarPage = () => {
   const canEdit = useHotelAccess() === "MEMBER";
   const [range, setRange] = useState(monthRange);
   const [hotelId, setHotelId] = useState("");
+  const [meetingType, setMeetingType] = useState("");
   const [day, setDay] = useState(todayIST);
   const calendarRef = useRef(null);
   const [editing, setEditing] = useState(null); // {} for a new entry
@@ -52,7 +54,7 @@ const HotelCalendarPage = () => {
     setRange((prev) => (prev.from === from && prev.to === to ? prev : { from, to }));
   };
 
-  const ordered = [...entries].sort((a, b) => String(a.startAt).localeCompare(String(b.startAt)));
+  const ordered = [...filterByMeetingType(entries, meetingType)].sort((a, b) => String(a.startAt).localeCompare(String(b.startAt)));
   const events = ordered.map((e) => ({
     id: e._id,
     title: `${formatTime(e.startAt)} ${e.hotel?.name || e.title}`,
@@ -89,6 +91,7 @@ const HotelCalendarPage = () => {
       <section className="pk-panel has-menus">
         <div className="ht-calendar">
           <div className="ht-filters" style={{ padding: "0 0 8px" }}>
+            <SelectField label="Meeting type" value={meetingType} onChange={setMeetingType} options={TYPE_FILTER_OPTIONS} />
             <SelectField
               label="Hotel"
               value={hotelId}
@@ -134,6 +137,9 @@ const HotelCalendarPage = () => {
                       {formatTime(e.startAt)} · {e.title}
                     </strong>
                     <span>{e.hotel?.name || "—"}</span>
+                    <div className="pk-pills">
+                      <span className={`pk-pill ${meetingTypeTone(e.meetingType)}`}>{meetingTypeLabel(e.meetingType)}</span>
+                    </div>
                     {e.description ? <span className="ht-text">{e.description}</span> : null}
                     <span>Added by {e.createdBy?.name || "—"}</span>
                   </div>
