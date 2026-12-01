@@ -1,0 +1,26 @@
+/* Filter row and grouped lists shared by the Admin list pages. */
+.adm-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  padding: 0 16px 8px;
+}
+
+.adm-group-block + .adm-group-block {
+  border-top: 1px solid var(--line);
+}
+
+.adm-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 16px 6px;
+  font-size: 15px;
+  color: var(--brand);
+}
+
+.adm-group-title span {
+  font-size: 12px;
+  color: var(--ink-soft);
+}

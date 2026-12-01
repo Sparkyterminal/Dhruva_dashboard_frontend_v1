@@ -1,12 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useMatch, useNavigate } from "react-router-dom";
-import { Pencil, Plus, Trash2, Users } from "lucide-react";
+import { KeyRound, Pencil, Plus, Trash2, Users } from "lucide-react";
 import axiosClient from "@/api/axiosClient";
 import { ConfirmDialog, DataTable, PersonCell } from "@/Components/AdminKit";
 import { toast } from "@/Components/AdminKit/toast";
 import { EmptyState, PageHero, StatCard, StatRow } from "@/Components/PageKit";
 import UserDrawer from "./UserDrawer";
+import UsersToolbar from "./UsersToolbar";
+import ResetPasswordDialog from "./ResetPasswordDialog";
+import {
+  departmentNames,
+  fetchAllUsers,
+  filterAndSortUsers,
+  groupByDepartment,
+  userName,
+} from "./userListUtils";
+import "../adminLists.css";
 
 const ROLE_TONE = { OWNER: "is-gold", APPROVER: "is-blue", CA: "is-blue", ADMIN: "is-red", DEPARTMENT: "" };
 
@@ -22,24 +32,18 @@ const ViewUsers = () => {
 
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [pagination, setPagination] = useState({ page: 1, pageSize: 10, total: 0 });
+  const [filters, setFilters] = useState({ search: "", role: "", department: "", sort: "name-asc" });
+  const [view, setView] = useState("list");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [toDelete, setToDelete] = useState(null);
+  const [toReset, setToReset] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchUserData = async (page = 1, pageSize = 10) => {
+  const loadUsers = async () => {
     setLoading(true);
     try {
-      const res = await axiosClient.get(`user?page=${page}&limit=${pageSize}`, config);
-      const usersData = res.data.items || [];
-      const mapped = usersData.map((u) => ({
-        ...u,
-        department_name:
-          u.department_details && u.department_details.length > 0
-            ? u.department_details.map((d) => d.name).join(", ")
-            : "-",
-      }));
-      setUsers(mapped);
-      setPagination({ page, pageSize, total: res.data.totalItems || 0 });
+      setUsers(await fetchAllUsers(config));
     } catch {
       toast.error("Failed to fetch user details.");
     } finally {
@@ -48,7 +52,7 @@ const ViewUsers = () => {
   };
 
   useEffect(() => {
-    fetchUserData();
+    loadUsers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -59,7 +63,7 @@ const ViewUsers = () => {
       await axiosClient.delete(`user/${toDelete.id}`, config);
       toast.success("User deleted successfully");
       setToDelete(null);
-      fetchUserData(pagination.page, pagination.pageSize);
+      loadUsers();
     } catch {
       toast.error("Failed to delete user");
     } finally {
@@ -67,16 +71,22 @@ const ViewUsers = () => {
     }
   };
 
+  const roles = [...new Set(users.map((u) => u.role).filter(Boolean))].sort();
+  const departments = [...new Set(users.flatMap(departmentNames))].sort();
+  const visible = filterAndSortUsers(users, filters);
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(visible.length / pageSize)));
+  const pageRows = visible.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  const changeFilters = (next) => {
+    setFilters(next);
+    setPage(1);
+  };
+
   const columns = [
     {
       key: "name",
       title: "User",
-      render: (r) => (
-        <PersonCell
-          name={`${r.first_name || ""} ${r.last_name || ""}`.trim()}
-          sub={r.email_data?.email_id}
-        />
-      ),
+      render: (r) => <PersonCell name={userName(r)} sub={r.email_data?.email_id} />,
     },
     { key: "phone", title: "Mobile", render: (r) => r.phone_data?.phone_number || "-" },
     {
@@ -85,16 +95,19 @@ const ViewUsers = () => {
       render: (r) => <span className={`pk-pill ${ROLE_TONE[r.role] ?? "is-grey"}`}>{r.role || "-"}</span>,
     },
     { key: "designation", title: "Designation", render: (r) => r.designation || "-" },
-    { key: "department_name", title: "Department", render: (r) => r.department_name || "-" },
+    { key: "department", title: "Department", render: (r) => departmentNames(r).join(", ") || "-" },
     {
       key: "actions",
       title: "",
       align: "right",
-      width: 190,
+      width: 300,
       render: (r) => (
         <div className="pk-actions">
           <button type="button" className="pk-btn is-solid" onClick={() => navigate(`/dashboard/edituser/${r._id}`)}>
             <Pencil size={13} aria-hidden="true" /> Edit
+          </button>
+          <button type="button" className="pk-btn" onClick={() => setToReset(r)}>
+            <KeyRound size={13} aria-hidden="true" /> Reset password
           </button>
           <button
             type="button"
@@ -109,6 +122,14 @@ const ViewUsers = () => {
     },
   ];
 
+  const empty = (
+    <EmptyState
+      icon={<Users size={26} aria-hidden="true" />}
+      title={users.length ? "No users match" : "No users yet"}
+      hint={users.length ? "Try a different search or filter." : "Use “Add user” to create the first one."}
+    />
+  );
+
   return (
     <div className="pk-wrap" style={{ maxWidth: 1180 }}>
       <PageHero
@@ -122,33 +143,59 @@ const ViewUsers = () => {
       </PageHero>
 
       <StatRow>
-        <StatCard icon={<Users size={21} aria-hidden="true" />} label="Total users" value={pagination.total} />
+        <StatCard icon={<Users size={21} aria-hidden="true" />} label="Total users" value={users.length} />
       </StatRow>
 
       <section className="pk-panel">
-        <DataTable
-          columns={columns}
-          rows={users}
-          rowKey="id"
-          loading={loading}
-          pagination={pagination}
-          onPageChange={(p) => fetchUserData(p, pagination.pageSize)}
-          onPageSizeChange={(n) => fetchUserData(1, n)}
-          empty={<EmptyState icon={<Users size={26} aria-hidden="true" />} title="No users yet" hint="Use “Add user” to create the first one." />}
+        <UsersToolbar
+          filters={filters}
+          onChange={changeFilters}
+          roles={roles}
+          departments={departments}
+          view={view}
+          onViewChange={setView}
         />
+        {view === "list" || loading || !visible.length ? (
+          <DataTable
+            columns={columns}
+            rows={pageRows}
+            rowKey="_id"
+            loading={loading}
+            pagination={{ page: currentPage, pageSize, total: visible.length }}
+            onPageChange={setPage}
+            onPageSizeChange={(n) => {
+              setPageSize(n);
+              setPage(1);
+            }}
+            empty={empty}
+          />
+        ) : (
+          groupByDepartment(visible)
+            .filter((g) => !filters.department || g.department === filters.department)
+            .map((g) => (
+              <div key={g.department} className="adm-group-block">
+                <h2 className="adm-group-title">
+                  {g.department} <span>{g.users.length}</span>
+                </h2>
+                <DataTable columns={columns} rows={g.users} rowKey="_id" />
+              </div>
+            ))
+        )}
       </section>
 
       <UserDrawer
         open={drawerOpen}
         userId={editId}
         onClose={() => navigate("/dashboard/viewuser")}
-        onSaved={() => fetchUserData(pagination.page, pagination.pageSize)}
+        onSaved={loadUsers}
       />
+
+      {toReset ? <ResetPasswordDialog target={toReset} onClose={() => setToReset(null)} /> : null}
 
       <ConfirmDialog
         open={Boolean(toDelete)}
         title="Delete user"
-        message={`Are you sure you want to delete ${toDelete ? `${toDelete.first_name || ""} ${toDelete.last_name || ""}`.trim() || "this user" : ""}? This cannot be undone.`}
+        message={`Are you sure you want to delete ${userName(toDelete) || "this user"}? This cannot be undone.`}
         busy={deleting}
         onConfirm={handleDelete}
         onCancel={() => setToDelete(null)}
