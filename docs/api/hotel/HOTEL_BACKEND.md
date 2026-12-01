@@ -141,6 +141,20 @@ Conversion is independent of `status`. Date filters apply to `startDate`; a date
 | `GET /hotel/leads/:id` · `POST /hotel/leads` · `PUT` / `DELETE /hotel/leads/:id` | |
 | `POST /hotel/uploads/presign` · `GET /hotel/uploads/url?key=` | section 5 |
 
+**Response shapes.** Every record has `_id`. Meetings, calendar entries and leads also carry `hotel: { "_id", "name" }`.
+
+| Request | Response |
+|---|---|
+| `GET /hotel/hotels` | `{ "hotels": [] }` |
+| `GET /hotel/hotels/:id` | `{ "hotel": { …, "contacts": [] } }` |
+| `GET …/documents` | `{ "documents": [] }` |
+| `GET /hotel/meetings` | `{ "items": [], "totalItems": 0 }` |
+| `GET /hotel/meetings/:id` | `{ "meeting": {} }` |
+| `GET /hotel/calendar` | `{ "entries": [] }` |
+| `GET /hotel/leads` | `{ "data": [], "summary": {} }` |
+| `GET /hotel/leads/:id` | `{ "data": {} }` — `assignedTo` as `{ "userId", "name" }` |
+| create / update | `200` or `201` with the saved record |
+
 Errors: `400 { message }`, `401`, `403 { message }`, `404`, `409 { code, message }`. The app shows `message` to the user.
 
 **Spreadsheet page:** reuse `GET/PUT /spreadsheet-workbooks` and add module `hotel-leads` (key `default`) to the allow-list. For that module only `MEMBER` may read or write. Same version/`409` behaviour as `client-leads`.

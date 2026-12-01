@@ -1,0 +1,202 @@
+/* Hotels screens (ht- prefix). */
+.ht-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.ht-spin {
+  animation: ht-spin 0.9s linear infinite;
+}
+
+@keyframes ht-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ht-body {
+  padding: 4px 16px 16px;
+}
+
+.ht-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.ht-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ht-card h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--brand);
+}
+
+.ht-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.ht-line svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.ht-link {
+  color: var(--brand-action);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ht-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ht-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ht-item:last-child {
+  border-bottom: 0;
+}
+
+.ht-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 220px;
+  overflow-wrap: anywhere;
+}
+
+.ht-item-main span {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.ht-upload {
+  display: inline-flex;
+  position: relative;
+  cursor: pointer;
+}
+
+.ht-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ht-upload:focus-within {
+  outline: 2px solid var(--brand-action);
+  outline-offset: 2px;
+}
+
+.ht-upload.is-busy,
+.ht-upload.is-busy input {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.ht-upload.is-busy input {
+  opacity: 0;
+}
+
+.ht-uploads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ht-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 0 16px 8px;
+}
+
+.ht-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.ht-section-title {
+  margin: 18px 0 8px;
+  font-size: 14px;
+  color: var(--brand);
+}
+
+.ht-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.ht-calendar {
+  padding: 14px 16px 16px;
+}
+
+.ht-calendar .fc-daygrid-day {
+  cursor: pointer;
+}
+
+.ht-calendar .fc-toolbar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ht-calendar .fc-toolbar-title {
+  font-size: 1.15rem;
+}
+
+.ht-calendar .ht-day-selected {
+  background: color-mix(in srgb, var(--gold) 28%, transparent);
+}
+
+.ht-calendar .fc-event {
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .ht-calendar {
+    padding: 10px 6px;
+  }
+
+  .ht-calendar .fc {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ht-spin {
+    animation: none;
+  }
+}
