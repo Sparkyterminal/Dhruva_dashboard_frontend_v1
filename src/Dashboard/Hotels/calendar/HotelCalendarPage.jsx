@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
@@ -16,9 +16,10 @@ import { useAuthConfig } from "../useAuthConfig";
 import { useHotelAccess } from "../useHotelAccess";
 import { useLoad, useOptions } from "../useLoad";
 import CalendarEntryDialog from "./CalendarEntryDialog";
-import { dayKeyIST, formatDay, formatTime } from "./calendarDates";
+import { dayKeyIST, dayToShow, formatDay, formatTime } from "./calendarDates";
 
 const NONE = [];
+const todayIST = () => dayKeyIST(new Date().toISOString());
 
 /** The first and last day a month grid shows, before the calendar reports its own range. */
 const monthRange = () => ({
@@ -32,7 +33,8 @@ const HotelCalendarPage = () => {
   const canEdit = useHotelAccess() === "MEMBER";
   const [range, setRange] = useState(monthRange);
   const [hotelId, setHotelId] = useState("");
-  const [day, setDay] = useState(() => dayKeyIST(new Date().toISOString()));
+  const [day, setDay] = useState(todayIST);
+  const calendarRef = useRef(null);
   const [editing, setEditing] = useState(null); // {} for a new entry
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -42,7 +44,9 @@ const HotelCalendarPage = () => {
   const loader = useCallback(() => fetchCalendar({ ...range, hotelId }, config), [range, hotelId, config]);
   const { data: entries, loading, error, reload } = useLoad(loader, "Failed to load the calendar.", NONE);
 
-  const onDatesSet = ({ start, end }) => {
+  const onDatesSet = ({ start, end, view }) => {
+    const monthStart = dayjs(view.currentStart).format("YYYY-MM-DD");
+    setDay((prev) => dayToShow(prev, monthStart, todayIST()));
     const from = dayjs(start).format("YYYY-MM-DD");
     const to = dayjs(end).subtract(1, "day").format("YYYY-MM-DD");
     setRange((prev) => (prev.from === from && prev.to === to ? prev : { from, to }));
@@ -93,6 +97,7 @@ const HotelCalendarPage = () => {
             />
           </div>
           <FullCalendar
+            ref={calendarRef}
             plugins={[dayGridPlugin, interactionPlugin]}
             initialView="dayGridMonth"
             headerToolbar={{ left: "prev,next today", center: "title", right: "" }}
@@ -162,6 +167,7 @@ const HotelCalendarPage = () => {
           config={config}
           onClose={() => setEditing(null)}
           onSaved={(savedDay) => {
+            calendarRef.current?.getApi().gotoDate(savedDay);
             setDay(savedDay);
             reload();
           }}

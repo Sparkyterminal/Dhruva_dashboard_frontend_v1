@@ -4,11 +4,11 @@ import { BadgeCheck, Eye, FileSpreadsheet, Pencil, Percent, Plus, Target, Trash2
 import { ConfirmDialog, DataTable } from "@/Components/AdminKit";
 import { toast } from "@/Components/AdminKit/toast";
 import ExcelDownloadButton from "@/Components/ExcelDownloadButton";
-import { DateField, SelectField, TextField } from "@/Components/FormKit";
+import { DateField, SelectField } from "@/Components/FormKit";
 import LeadsCalendar from "@/Components/LeadsCalendar";
 import { EmptyState, Segmented, StatCard, StatRow } from "@/Components/PageKit";
 import { HotelShell, LoadError } from "../HotelShell";
-import { formatDay } from "../calendar/calendarDates";
+import { dayKeyIST, formatDay, monthOptions } from "../calendar/calendarDates";
 import { deleteHotelLead, fetchHotelLeads, fetchHotels, fetchMembers } from "../hotelApi";
 import { errorMessage } from "../hotelRules";
 import { useAuthConfig } from "../useAuthConfig";
@@ -184,13 +184,25 @@ const HotelLeadsPage = () => {
         <div className="ht-filters">
           <SelectField label="Hotel" value={filters.hotelId} onChange={setFilter("hotelId")} options={[{ value: "", label: "All hotels" }, ...hotels.map((h) => ({ value: h._id, label: h.name }))]} />
           <SelectField label="Assigned to" value={filters.assignedTo} onChange={setFilter("assignedTo")} options={[{ value: "", label: "Everyone" }, ...members.map((m) => ({ value: m.userId, label: m.name }))]} />
-          <TextField label="Month (by start date)" type="month" value={filters.month} onChange={setFilter("month")} />
+          <SelectField
+            label="Month (by start date)"
+            value={filters.month}
+            onChange={setFilter("month")}
+            options={[{ value: "", label: "All months" }, ...monthOptions(dayKeyIST(new Date().toISOString()))]}
+          />
           <DateField label="Start date from" value={filters.startDate} onChange={setFilter("startDate")} />
           <DateField label="Start date to" value={filters.endDate} min={filters.startDate} onChange={setFilter("endDate")} />
         </div>
         {hasFilter ? (
           <div className="ht-bar" style={{ padding: "0 16px" }}>
-            <button type="button" className="pk-btn" onClick={() => setFilters(NO_FILTERS)}>
+            <button
+              type="button"
+              className="pk-btn"
+              onClick={() => {
+                setFilters(NO_FILTERS);
+                setPage(1);
+              }}
+            >
               Clear filters
             </button>
           </div>

@@ -229,12 +229,12 @@ export const FormActions = ({
 );
 
 /** Centered dialog with a dimmed backdrop. Closes on Escape or backdrop click. */
-export const Dialog = ({ open, onClose, title, width = 460, children }) => {
+export const Dialog = ({ open, onClose, title, width = 460, dismissable = true, children }) => {
   const titleId = useId();
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === "Escape" && onClose?.();
+    const onKey = (e) => dismissable && e.key === "Escape" && onClose?.();
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -242,12 +242,12 @@ export const Dialog = ({ open, onClose, title, width = 460, children }) => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open, onClose]);
+  }, [open, onClose, dismissable]);
 
   if (!open) return null;
 
   return (
-    <div className="fk-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+    <div className="fk-backdrop" onMouseDown={(e) => dismissable && e.target === e.currentTarget && onClose?.()}>
       <div
         className="fk-dialog"
         role="dialog"
@@ -518,12 +518,12 @@ export const LabelAction = ({ onClick, children }) => (
 );
 
 /** Right-hand slide-in panel for add / edit forms. Closes on Escape or backdrop click. */
-export const Drawer = ({ open, onClose, title, subtitle, width = 520, children }) => {
+export const Drawer = ({ open, onClose, title, subtitle, width = 520, dismissable = true, children }) => {
   const titleId = useId();
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => e.key === "Escape" && onClose?.();
+    const onKey = (e) => dismissable && e.key === "Escape" && onClose?.();
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -531,12 +531,12 @@ export const Drawer = ({ open, onClose, title, subtitle, width = 520, children }
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open, onClose]);
+  }, [open, onClose, dismissable]);
 
   if (!open) return null;
 
   return (
-    <div className="fk-drawer-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+    <div className="fk-drawer-backdrop" onMouseDown={(e) => dismissable && e.target === e.currentTarget && onClose?.()}>
       <aside className="fk-drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} style={{ width }}>
         <header className="fk-drawer-head">
           <div>

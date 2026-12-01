@@ -34,3 +34,21 @@ export const formatDateTime = (iso) => {
   const day = dayKeyIST(iso);
   return day ? `${formatDay(day)}, ${formatTime(iso)}` : "—";
 };
+
+/** Which day to list once a month is on screen. `monthStart` is that month's first day. */
+export const dayToShow = (selected, monthStart, today) => {
+  const month = monthStart.slice(0, 7);
+  if (selected.startsWith(month)) return selected;
+  return today.startsWith(month) ? today : monthStart;
+};
+
+/** Month choices, newest first: `ahead` months after today's down to `back` months before it. */
+export const monthOptions = (today, back = 24, ahead = 12) => {
+  const [year, month] = today.split("-").map(Number);
+  return Array.from({ length: back + ahead + 1 }, (_, i) => {
+    const index = year * 12 + (month - 1) + ahead - i;
+    const y = Math.floor(index / 12);
+    const m = index % 12;
+    return { value: `${y}-${String(m + 1).padStart(2, "0")}`, label: `${MONTHS[m]} ${y}` };
+  });
+};

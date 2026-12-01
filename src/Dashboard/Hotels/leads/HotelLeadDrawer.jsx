@@ -11,7 +11,7 @@ import {
 import { toast } from "@/Components/AdminKit/toast";
 import { saveHotelLead } from "../hotelApi";
 import { errorMessage } from "../hotelRules";
-import { STATUS_OPTIONS, leadBody, validateLead } from "./leadRules";
+import { STATUS_OPTIONS, assigneeOptions, leadBody, validateLead } from "./leadRules";
 
 const YES_NO = [
   { value: false, label: "No" },
@@ -58,7 +58,7 @@ const HotelLeadDrawer = ({ lead, hotels, members, config, onClose, onSaved }) =>
   };
 
   return (
-    <Drawer open onClose={onClose} title={lead ? "Edit lead" : "Add lead"} width={520}>
+    <Drawer open dismissable={false} onClose={onClose} title={lead ? "Edit lead" : "Add lead"} width={520}>
       <form onSubmit={onSubmit} noValidate>
         <SelectField
           label="Hotel"
@@ -75,7 +75,7 @@ const HotelLeadDrawer = ({ lead, hotels, members, config, onClose, onSaved }) =>
           label="Assign to"
           value={values.assignedTo}
           onChange={set("assignedTo")}
-          options={[{ value: "", label: "Unassigned" }, ...members.map((m) => ({ value: m.userId, label: m.name }))]}
+          options={assigneeOptions(members, lead?.assignedTo)}
         />
         <div className="ht-two">
           <DateField label="Start date" value={values.startDate} onChange={set("startDate")} />

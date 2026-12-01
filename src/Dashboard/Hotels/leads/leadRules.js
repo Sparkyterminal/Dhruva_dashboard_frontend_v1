@@ -49,3 +49,12 @@ export const leadBody = (v) => ({
 export const formatINR = (value) => `₹${(Number(value) || 0).toLocaleString("en-IN")}`;
 
 export const statusTone = (status) => (status === "Confirmed" ? "" : status === "Cancelled" ? "is-red" : "is-gold");
+
+/** Members to assign, keeping the lead's current assignee visible even after they lose access. */
+export const assigneeOptions = (members, current) => {
+  const options = [{ value: "", label: "Unassigned" }, ...members.map((m) => ({ value: m.userId, label: m.name }))];
+  if (current?.userId && !members.some((m) => m.userId === current.userId)) {
+    options.push({ value: current.userId, label: `${current.name} (no hotel access)` });
+  }
+  return options;
+};

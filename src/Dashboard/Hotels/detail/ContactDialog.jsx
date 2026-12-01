@@ -42,7 +42,7 @@ const ContactDialog = ({ hotelId, contact, config, onClose, onSaved }) => {
   };
 
   return (
-    <Dialog open onClose={onClose} title={contact ? "Edit contact" : "Add contact"} width={480}>
+    <Dialog open dismissable={false} onClose={onClose} title={contact ? "Edit contact" : "Add contact"} width={480}>
       <form onSubmit={onSubmit} noValidate>
         <TextField label="Name" required autoFocus value={values.name} onChange={set("name")} error={errors.name} />
         <TextField label="Designation" value={values.designation} onChange={set("designation")} placeholder="Banquet Manager, Sales Manager…" />

@@ -44,7 +44,7 @@ const HotelDialog = ({ hotel, hotels = [], config, onClose, onSaved }) => {
   };
 
   return (
-    <Dialog open onClose={onClose} title={hotel ? "Edit hotel" : "Add hotel"} width={520}>
+    <Dialog open dismissable={false} onClose={onClose} title={hotel ? "Edit hotel" : "Add hotel"} width={520}>
       <form onSubmit={onSubmit} noValidate>
         <TextField label="Hotel name" required autoFocus maxLength={120} value={name} onChange={setName} error={errors.name} />
         <TextAreaField label="Address" required maxLength={500} value={address} onChange={setAddress} error={errors.address} />

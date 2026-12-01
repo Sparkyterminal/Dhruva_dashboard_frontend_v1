@@ -43,7 +43,7 @@ const CalendarEntryDialog = ({ entry, day, hotels, config, onClose, onSaved }) =
   };
 
   return (
-    <Dialog open onClose={onClose} title={entry ? "Edit entry" : "Add to calendar"} width={500}>
+    <Dialog open dismissable={false} onClose={onClose} title={entry ? "Edit entry" : "Add to calendar"} width={500}>
       <form onSubmit={onSubmit} noValidate>
         <SelectField
           label="Hotel"

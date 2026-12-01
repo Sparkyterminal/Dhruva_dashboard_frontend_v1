@@ -78,7 +78,7 @@ const MeetingDialog = ({ meeting, hotels, user, config, onClose, onSaved }) => {
   };
 
   return (
-    <Drawer open onClose={onClose} title={meeting ? "Edit meeting" : "Add meeting"} width={560}>
+    <Drawer open dismissable={false} onClose={onClose} title={meeting ? "Edit meeting" : "Add meeting"} width={560}>
       <form onSubmit={onSubmit} noValidate>
         <SelectField
           label="Hotel"

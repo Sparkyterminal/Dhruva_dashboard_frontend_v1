@@ -62,16 +62,16 @@ const HotelAccessPage = () => {
 
   // The switch only moves once the server has saved, so a failure leaves it as it was.
   const apply = async (userIds, access) => {
-    setSaving(userIds);
+    setSaving((prev) => [...prev, ...userIds]);
     try {
       await saveHotelAccess({ userIds, access }, config);
       setUsers((prev) => prev.map((u) => (userIds.includes(u.userId) ? { ...u, hotelAccess: access } : u)));
-      setSelected([]);
+      setSelected((prev) => prev.filter((id) => !userIds.includes(id)));
       toast.success(access ? "Hotel access given" : "Hotel access removed");
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to change access");
     } finally {
-      setSaving([]);
+      setSaving((prev) => prev.filter((id) => !userIds.includes(id)));
       setPending(null);
     }
   };
@@ -214,7 +214,7 @@ const HotelAccessPage = () => {
           onCancel={() => setPending(null)}
           onSubmit={() => apply(selected, pending)}
           submitLabel={pending ? "Give access" : "Remove access"}
-          busy={saving.length > 0}
+          busy={selected.some((id) => saving.includes(id))}
         />
       </Dialog>
     </div>

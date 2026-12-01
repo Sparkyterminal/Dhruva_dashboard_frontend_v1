@@ -43,6 +43,11 @@ const MeetingsPage = () => {
   );
   const { data, loading, error, reload } = useLoad(loader, "Failed to load meetings.", EMPTY_PAGE);
 
+  // Deleting the last meeting of a page must not leave an empty page.
+  useEffect(() => {
+    if (!loading && page > 1 && !data.items?.length) setPage(page - 1);
+  }, [loading, page, data]);
+
   const [viewing, setViewing] = useState(null);
   const [editing, setEditing] = useState(null); // {} for a new meeting
   const [toDelete, setToDelete] = useState(null);
