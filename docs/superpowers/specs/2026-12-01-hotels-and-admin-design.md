@@ -1,6 +1,6 @@
 # Hotels section and Admin improvements — design
 
-**Date:** 2026-12-01 · **Status:** approved 2026-12-01 · **Size:** project
+**Date:** 2026-12-01 · **Status:** approved and built 2026-12-01 · **Size:** project
 
 ## Intent
 The same client wanted a second portal. It is built inside this dashboard instead: a **Hotels** menu section that selected staff run themselves. Admin gets a faster way to manage users and to choose who has that section.

@@ -1,6 +1,6 @@
 # Hotels section — Backend Contract
 
-**Status:** approved design, ready to build · **Frontend:** `src/Dashboard/Hotels/`, `src/Dashboard/Admin/`
+**Status:** final, matches the frontend as built (2026-12-01) · **Frontend:** `src/Dashboard/Hotels/`, `src/Dashboard/Admin/`
 **Auth:** `Authorization: <jwt>` on every call (raw token, as elsewhere). All paths are relative to the API root.
 **Date-times** are ISO strings in UTC; the app shows India time (IST). **Date-only** fields are `YYYY-MM-DD` strings.
 
