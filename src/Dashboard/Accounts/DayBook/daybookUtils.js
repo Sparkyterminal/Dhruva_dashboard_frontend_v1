@@ -54,3 +54,9 @@ export const formatEventReference = (ref) => {
   if (eventLabel && eventLabel !== "-") return eventLabel;
   return id || "-";
 };
+
+/** The id of a vendor from the reply to "add vendor", whichever shape the API used. */
+export const createdVendorId = (reply) => {
+  const record = reply?.vendor ?? reply?.data ?? reply;
+  return String(record?.id ?? record?._id ?? "");
+};

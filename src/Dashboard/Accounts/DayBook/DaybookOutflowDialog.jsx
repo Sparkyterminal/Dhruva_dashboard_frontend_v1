@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { Plus } from "lucide-react";
 import { message } from "antd";
 import dayjs from "dayjs";
 import {
@@ -7,13 +9,16 @@ import {
   DateField,
   Dialog,
   FormActions,
+  LabelAction,
   SelectField,
   TextAreaField,
 } from "@/Components/FormKit";
+import AddVendor from "@/Dashboard/User/vendors/AddVendor";
 import { createOutflow, fetchVendors, updateOutflow } from "./daybookApi";
 import { ACCOUNT_NAMES, RECEIVED_IN_OPTIONS } from "./daybookConfig";
 import { actualPaid, validateOutflow } from "./daybookMath";
 import { FieldRow, Readout } from "./DaybookDialogParts";
+import { createdVendorId } from "./daybookUtils";
 
 const accountOptions = ACCOUNT_NAMES.map((a) => ({ value: a, label: a }));
 
@@ -50,33 +55,44 @@ const DaybookOutflowDialog = ({ open, mode, initialValues, authHeaders, onClose,
   const [saving, setSaving] = useState(false);
   const [vendors, setVendors] = useState([]);
   const [vendorsLoading, setVendorsLoading] = useState(false);
+  const [addingVendor, setAddingVendor] = useState(false);
+  const departmentId = useSelector((s) => s.user.value?.departments?.[0]?.id) ?? null;
 
   const set = (key) => (value) => {
     setValues((v) => ({ ...v, [key]: value }));
     setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
   };
 
+  const loadVendors = useCallback(async () => {
+    setVendorsLoading(true);
+    try {
+      setVendors(await fetchVendors({ authHeaders }));
+    } catch {
+      message.error("Failed to fetch vendors");
+    } finally {
+      setVendorsLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authHeaders?.headers?.Authorization]);
+
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) return;
     setValues(isEdit && initialValues ? fromRecord(initialValues) : blank());
     setErrors({});
-    let cancelled = false;
-    (async () => {
-      setVendorsLoading(true);
-      try {
-        const list = await fetchVendors({ authHeaders });
-        if (!cancelled) setVendors(list);
-      } catch {
-        message.error("Failed to fetch vendors");
-      } finally {
-        if (!cancelled) setVendorsLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, isEdit, initialValues]);
+    setAddingVendor(false);
+    loadVendors();
+  }, [open, isEdit, initialValues, loadVendors]);
+
+  // A vendor added from here is picked straight away, so the entry can be finished.
+  const onVendorAdded = async (reply) => {
+    await loadVendors();
+    const id = createdVendorId(reply);
+    if (id) {
+      setValues((v) => ({ ...v, vendorId: id }));
+      setErrors((e) => (e.vendorId ? { ...e, vendorId: undefined } : e));
+    }
+    setAddingVendor(false);
+  };
 
   const vendorOptions = vendors.map((v) => ({ value: v._id, label: vendorLabel(v) }));
   const savedVendor = initialValues?.vendor;
@@ -124,7 +140,14 @@ const DaybookOutflowDialog = ({ open, mode, initialValues, authHeaders, onClose,
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title={isEdit ? "Edit outflow" : "Add outflow"} width={560}>
+    <>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      dismissable={!addingVendor}
+      title={isEdit ? "Edit outflow" : "Add outflow"}
+      width={560}
+    >
       <form onSubmit={submit} noValidate>
         <SelectField
           label="Vendor"
@@ -134,8 +157,13 @@ const DaybookOutflowDialog = ({ open, mode, initialValues, authHeaders, onClose,
           placeholder={vendorsLoading ? "Loading vendors…" : "Select vendor"}
           loading={vendorsLoading}
           error={errors.vendorId}
-          emptyText="No vendors found"
+          emptyText="No vendors found. Use “Add vendor”."
           required
+          labelAction={
+            <LabelAction onClick={() => setAddingVendor(true)}>
+              <Plus size={13} aria-hidden="true" /> Add vendor
+            </LabelAction>
+          }
         />
         <DateField label="Paid on" value={values.paidDate} onChange={set("paidDate")} error={errors.paidDate} required />
         <ChoiceField label="Paid from" value={values.paidFrom} onChange={set("paidFrom")} options={RECEIVED_IN_OPTIONS} required />
@@ -152,6 +180,11 @@ const DaybookOutflowDialog = ({ open, mode, initialValues, authHeaders, onClose,
         <FormActions onCancel={onClose} submitLabel={isEdit ? "Update" : "Add outflow"} busy={saving} />
       </form>
     </Dialog>
+
+    <Dialog open={addingVendor} onClose={() => setAddingVendor(false)} title="Add vendor" width={900}>
+      <AddVendor inModal defaultDepId={departmentId} onCancel={() => setAddingVendor(false)} onSuccess={onVendorAdded} />
+    </Dialog>
+    </>
   );
 };
 
