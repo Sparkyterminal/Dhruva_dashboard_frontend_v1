@@ -14,6 +14,7 @@ import { useHotelAccess } from "../useHotelAccess";
 import { useLoad } from "../useLoad";
 import ContactsTab from "./ContactsTab";
 import DocumentsTab from "./DocumentsTab";
+import NotesTab from "./NotesTab";
 
 const HotelDetailPage = () => {
   const { id } = useParams();
@@ -91,6 +92,11 @@ const HotelDetailPage = () => {
                 label: "Documents",
                 children: <DocumentsTab hotelId={id} canEdit={canEdit} user={user} config={config} />,
               },
+              {
+                key: "notes",
+                label: "Notes",
+                children: <NotesTab hotelId={id} canEdit={canEdit} user={user} config={config} />,
+              },
             ]}
           />
         )}
@@ -102,7 +108,7 @@ const HotelDetailPage = () => {
       <ConfirmDialog
         open={confirming}
         title="Delete hotel"
-        message={`Delete ${hotel?.name}? Its contacts and documents go with it.`}
+        message={`Delete ${hotel?.name}? Its contacts, documents and notes go with it.`}
         busy={deleting}
         onConfirm={handleDelete}
         onCancel={() => setConfirming(false)}

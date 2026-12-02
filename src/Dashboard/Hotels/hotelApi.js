@@ -43,3 +43,10 @@ export const fetchMembers = async (config) => (await get("hotel/members", config
 export const fetchHotelLeads = (params, config) => get("hotel/leads", config, params);
 export const saveHotelLead = (id, body, config) => save("hotel/leads", id, body, config);
 export const deleteHotelLead = (id, config) => remove(`hotel/leads/${id}`, config);
+
+export const fetchNotes = async (hotelId, config) => (await get(`hotel/hotels/${hotelId}/notes`, config)).notes || [];
+export const saveNote = async (hotelId, noteId, body, config) =>
+  noteId
+    ? (await axiosClient.put(`hotel/notes/${noteId}`, body, config)).data
+    : (await axiosClient.post(`hotel/hotels/${hotelId}/notes`, body, config)).data;
+export const deleteNote = (noteId, config) => remove(`hotel/notes/${noteId}`, config);

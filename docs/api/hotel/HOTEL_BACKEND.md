@@ -67,6 +67,8 @@ Duplicate `nameKey` on create or edit → `409 { "code": "DUPLICATE", "message":
 Edit: any MEMBER. Delete: creator only, **and** only when no meeting, calendar entry or lead refers to it, else `409 { "code": "IN_USE", "message": "…" }`. Deleting a hotel removes its contacts and own documents.
 
 ### 3.2 `hotelcontacts`
+Hotel notes (a Notes tab on the hotel page) are a separate, additive collection: see `HOTEL_NOTES_BACKEND.md`.
+
 `hotelId`, `name` (required), `designation`, `phone`, `email` — at least one of `phone` / `email`. Edit: any MEMBER. Delete: creator.
 
 ### 3.3 Files (used by documents and meetings)

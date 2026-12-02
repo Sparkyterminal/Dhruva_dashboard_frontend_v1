@@ -200,3 +200,43 @@
     animation: none;
   }
 }
+
+.ht-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ht-note:last-child {
+  border-bottom: 0;
+}
+
+.ht-note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ht-note-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.ht-note-meta strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.ht-note-when {
+  display: block;
+  margin: 0 0 12px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
